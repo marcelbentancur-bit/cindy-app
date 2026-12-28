@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="description" content="Contador local y evolución para el reto Cindy (5 dominadas, 10 flexiones, 15 sentadillas)." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cindy" />
+  <title>Cindy — Reto Tom Holland</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="app">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active" aria-label="Inicio">
+      <div class="home-inner">
+        <header class="home-header">
+          <div class="logo-ring" aria-hidden="true">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-blue"></span>
+            <span class="dot dot-green"></span>
+          </div>
+          <h1 class="app-title">CINDY</h1>
+          <p class="app-subtitle">
+            <span class="c-red">5 Dominadas</span>
+            <span class="sep">·</span>
+            <span class="c-blue">10 Flexiones</span>
+            <span class="sep">·</span>
+            <span class="c-green">15 Sentadillas</span>
+          </p>
+        </header>
+
+        <div class="card pb-card">
+          <div class="pb-label">Tu mejor marca (<span id="pb-duration-label">20 min</span>)</div>
+          <div id="pb-value" class="pb-value">—</div>
+          <div id="pb-sub" class="pb-sub">Aún no hay entrenamientos en esta duración</div>
+          <div class="pb-ref">Ref. Tom Holland: 20 rondas · Récord 27</div>
+        </div>
+
+        <div class="duration-block">
+          <div class="section-label">Duración del reto</div>
+          <div class="pill-group" role="group" aria-label="Duración">
+            <button type="button" class="pill" data-duration="600">10 min</button>
+            <button type="button" class="pill" data-duration="900">15 min</button>
+            <button type="button" class="pill active" data-duration="1200">20 min</button>
+            <button type="button" class="pill" data-duration="1500">25 min</button>
+          </div>
+        </div>
+
+        <button type="button" id="btn-start" class="btn-start">
+          <span>EMPEZAR</span>
+        </button>
+
+        <div class="toggles-row">
+          <button type="button" id="toggle-sound" class="toggle-chip active" aria-pressed="true">
+            <span class="toggle-icon" id="sound-icon">🔊</span>
+            <span>Sonido</span>
+          </button>
+          <button type="button" id="toggle-vibrate" class="toggle-chip active" aria-pressed="true">
+            <span class="toggle-icon" id="vibrate-icon">📳</span>
+            <span>Vibración</span>
+          </button>
+        </div>
+
+        <button type="button" id="btn-open-history" class="btn-secondary">
+          <span>Historial y Evolución</span>
+          <span id="history-count-badge" class="badge">0</span>
+        </button>
+
+        <p class="local-note">100% local en tu teléfono · funciona offline</p>
+      </div>
+    </section>
+
+    <!-- WORKOUT VIEW -->
+    <section id="view-workout" class="view view-workout" data-exercise="pullups" aria-label="Entrenamiento">
+      <div class="workout-progress-track" aria-hidden="true">
+        <div id="workout-progress-bar" class="workout-progress-bar"></div>
+      </div>
+
+      <header class="workout-topbar">
+        <button type="button" id="btn-undo" class="wk-btn" disabled aria-label="Deshacer último toque">
+          ↩ Deshacer
+        </button>
+        <div id="workout-timer" class="workout-timer" aria-live="off">20:00</div>
+        <div class="wk-right-btns">
+          <button type="button" id="btn-pause" class="wk-btn" aria-label="Pausar">Pausa</button>
+          <button type="button" id="btn-finish-early" class="wk-btn wk-btn-danger" aria-label="Terminar entrenamiento">Fin</button>
+        </div>
+      </header>
+
+      <div id="tap-zone" class="tap-zone" role="button" tabindex="0" aria-label="Tocar al terminar la serie">
+        <div id="tap-flash" class="tap-flash" aria-hidden="true"></div>
+
+        <div class="tap-top-meta">
+          <span id="wk-round" class="round-badge">RONDA 1</span>
+          <span id="wk-total-reps" class="total-reps-pill">0 reps</span>
+        </div>
+
+        <div class="tap-center">
+          <div id="wk-target-reps" class="big-reps">5</div>
+          <div id="wk-exercise-name" class="exercise-name">DOMINADAS</div>
+          <div id="wk-block-timer" class="block-timer">00:00.0</div>
+          <div id="wk-last-split" class="last-split"></div>
+        </div>
+
+        <div class="tap-bottom-meta">
+          <div class="tap-hint">Tocá en cualquier parte al terminar</div>
+          <div class="next-preview">
+            Siguiente: <strong id="wk-next-name">10 Flexiones</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Countdown Overlay -->
+      <div id="overlay-countdown" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Cuenta regresiva">
+        <div class="overlay-content">
+          <div id="countdown-label" class="countdown-label">Preparate para</div>
+          <div id="countdown-exercise" class="countdown-exercise">5 Dominadas</div>
+          <div id="countdown-number" class="countdown-number">3</div>
+          <button type="button" id="btn-cancel-countdown" class="btn-ghost overlay-cancel">Cancelar</button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="overlay-pause" class="overlay hidden" role="dialog" aria-modal="true" aria-label="En pausa">
+        <div class="overlay-card">
+          <div class="overlay-title">EN PAUSA</div>
+          <div id="pause-info" class="overlay-sub">Ronda 1 · 0 reps</div>
+          <div class="overlay-actions">
+            <button type="button" id="btn-resume" class="btn-primary">Reanudar</button>
+            <button type="button" id="btn-pause-finish" class="btn-secondary">Terminar y guardar</button>
+            <button type="button" id="btn-pause-discard" class="btn-ghost-danger">Descartar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINISH PARTIAL VIEW -->
+    <section id="view-finish-partial" class="view" aria-label="Cargar última serie incompleta">
+      <div class="page-inner">
+        <header class="page-header">
+          <div class="finish-kicker" id="finish-kicker">⏱ ¡Tiempo cumplido!</div>
+          <h2 class="page-title">¿Sumás reps de la última serie?</h2>
+        </header>
+
+        <div class="card partial-card">
+          <div class="partial-where">
+            Estabas en: <strong id="partial-exercise-label">10 Flexiones</strong>
+            <span id="partial-round-label" class="muted"> (Ronda 1)</span>
+          </div>
+          <div class="partial-subtitle">Elegí cuántas repeticiones completaste antes de frenar:</div>
+
+          <div class="stepper">
+            <button type="button" id="partial-dec" class="stepper-btn" aria-label="Restar 1">−</button>
+            <div class="stepper-value-wrap">
+              <span id="partial-value" class="stepper-value">0</span>
+              <span id="partial-max-label" class="stepper-max">/ 9</span>
+            </div>
+            <button type="button" id="partial-inc" class="stepper-btn" aria-label="Sumar 1">+</button>
+          </div>
+
+          <div id="partial-quick-grid" class="quick-grid" role="group" aria-label="Selección rápida"></div>
+
+          <div class="partial-preview">
+            Total final: <strong id="partial-total-preview">0 reps</strong>
+          </div>
+        </div>
+
+        <div class="stack-actions">
+          <button type="button" id="btn-save-session" class="btn-primary">Guardar y ver resumen</button>
+          <button type="button" id="btn-discard-session" class="btn-ghost-danger">Descartar sesión</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUMMARY VIEW -->
+    <section id="view-summary" class="view" aria-label="Resumen del entrenamiento">
+      <div class="page-inner">
+        <header class="top-nav">
+          <button type="button" id="btn-summary-back" class="nav-back">← Volver</button>
+          <span class="nav-title">Resumen</span>
+          <span class="nav-spacer"></span>
+        </header>
+
+        <div class="card hero-summary">
+          <div id="sum-pr-badge" class="pr-badge hidden">🏆 ¡NUEVO RÉCORD!</div>
+          <div id="sum-date" class="sum-date">—</div>
+          <div id="sum-score" class="sum-score">0 rondas</div>
+          <div id="sum-duration" class="sum-duration">20 min</div>
+        </div>
+
+        <div class="stats-grid-4">
+          <div class="stat-box">
+            <div class="stat-label">Total</div>
+            <div id="sum-total-reps" class="stat-num">0</div>
+            <div class="stat-unit">reps</div>
+          </div>
+          <div class="stat-box accent-red">
+            <div class="stat-label">Dom</div>
+            <div id="sum-reps-pullups" class="stat-num">0</div>
+            <div id="sum-avg-pullups" class="stat-unit">—</div>
+          </div>
+          <div class="stat-box accent-blue">
+            <div class="stat-label">Flex</div>
+            <div id="sum-reps-pushups" class="stat-num">0</div>
+            <div id="sum-avg-pushups" class="stat-unit">—</div>
+          </div>
+          <div class="stat-box accent-green">
+            <div class="stat-label">Sent</div>
+            <div id="sum-reps-squats" class="stat-num">0</div>
+            <div id="sum-avg-squats" class="stat-unit">—</div>
+          </div>
+        </div>
+
+        <div class="card avg-round-card">
+          <span>Tiempo promedio por ronda completa</span>
+          <strong id="sum-avg-round">—</strong>
+        </div>
+
+        <div class="card table-card">
+          <h3 class="card-title">Detalle ronda por ronda</h3>
+          <div class="table-wrap">
+            <table class="rounds-table">
+              <thead>
+                <tr>
+                  <th>Ronda</th>
+                  <th class="c-red">Dom</th>
+                  <th class="c-blue">Flex</th>
+                  <th class="c-green">Sent</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="sum-rounds-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="stack-actions">
+          <button type="button" id="btn-summary-history" class="btn-primary">Ver evolución</button>
+          <button type="button" id="btn-summary-home" class="btn-secondary">Volver al inicio</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY & EVOLUTION VIEW -->
+    <section id="view-history" class="view" aria-label="Historial y Evolución">
+      <div class="page-inner">
+        <header class="top-nav">
+          <button type="button" id="btn-history-home" class="nav-back">← Inicio</button>
+          <span class="nav-title">Evolución</span>
+          <span class="nav-spacer"></span>
+        </header>
+
+        <div class="pill-group filter-pills" role="group" aria-label="Filtrar por duración">
+          <button type="button" class="pill filter-pill active" data-filter="1200">20 min</button>
+          <button type="button" class="pill filter-pill" data-filter="900">15 min</button>
+          <button type="button" class="pill filter-pill" data-filter="600">10 min</button>
+          <button type="button" class="pill filter-pill" data-filter="1500">25 min</button>
+          <button type="button" class="pill filter-pill" data-filter="all">Todas</button>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="card-title">Repeticiones totales</h3>
+              <p class="chart-sub">Evolución por entrenamiento</p>
+            </div>
+            <div id="chart-reps-delta" class="delta-pill neutral">—</div>
+          </div>
+          <div id="chart-reps" class="chart-container"></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="card-title">Tiempo promedio por serie</h3>
+              <p class="chart-sub">Segundos por bloque (más bajo es mejor)</p>
+            </div>
+          </div>
+          <div id="chart-times" class="chart-container"></div>
+          <div id="chart-times-legend" class="chart-legend"></div>
+        </div>
+
+        <div class="history-section">
+          <h3 class="section-heading">Sesiones guardadas</h3>
+          <div id="history-list" class="history-list"></div>
+        </div>
+
+        <div class="card backup-card">
+          <div class="backup-text">
+            <strong>Respaldo local</strong>
+            <span>Exportá o importá tu historial en JSON.</span>
+          </div>
+          <div class="backup-actions">
+            <button type="button" id="btn-export" class="btn-chip">Exportar JSON</button>
+            <label class="btn-chip file-label">
+              Importar JSON
+              <input type="file" id="input-import" accept="application/json,.json" hidden />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
